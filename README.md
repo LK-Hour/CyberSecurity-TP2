@@ -148,25 +148,13 @@ sudo ./setup_service_linux.sh
 - Keep backups of important data
 - The program **will delete files immediately** in daemon mode
 
-## 🗺️ Packaging (High-level) — Mermaid diagram
-
-> Note: The following is a high-level, non-actionable diagram intended for legitimate development and deployment contexts only. It intentionally omits commands, flags, and step-by-step build instructions. Do not use this to package or distribute code intended to harm systems.
+## 🗺️ Python to Executable
 
 ```mermaid
-flowchart TD
-A[Python source (.py)] --> B{Choose a packager}
-B -->|Single-file bundle| C[Packager creates single executable]
-B -->|Folder bundle| D[Packager creates directory with interpreter + libs]
-B -->|Ahead-of-time compiler| E[Compile to native binary]
-C --> F[Test in isolated environment]
-D --> F
-E --> F
-F --> G{Target OS / Environment}
-G -->|Windows| H[.exe / installer / signed binary]
-G -->|Linux| I[native binary / package (.deb/.rpm) / container]
-F --> J[Optional: Code signing & notarization]
-J --> K[Distribution (trusted channels)]
-K --> L[Monitoring & Updates]
+graph LR
+    A[Python Source .py] -->|PyInstaller| B{Target OS}
+    B -->|Windows| C[Windows .exe]
+    B -->|Linux| D[Linux Binary]
 ```
 
 High-level checklist:
