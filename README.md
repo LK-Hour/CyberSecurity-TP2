@@ -104,30 +104,8 @@ chmod +x build_linux.sh
 ```cmd
 build_windows.bat
 ```
-✅ Result: `dist\malicious_deleter.exe`
 
-See `WINDOWS_BUILD_INSTRUCTIONS.md` for details.
-
----
-
-## 🧪 Testing Example
-
-```bash
-# Create test directory
-mkdir -p /tmp/daemon_test
-touch /tmp/daemon_test/file{1..10}.txt
-ls /tmp/daemon_test/
-
-# Run daemon (returns immediately!)
-./dist/malicious_deleter /tmp/daemon_test --auto
-
-# Wait and verify deletion
-sleep 3
-ls /tmp/daemon_test/  # Should be empty!
-
-# Check logs
-tail ~/malicious_deleter.log
-```
+✅ Result: `dist\\malicious_deleter.exe`
 
 ---
 
@@ -169,6 +147,35 @@ sudo ./setup_service_linux.sh
 - Always verify target path before executing
 - Keep backups of important data
 - The program **will delete files immediately** in daemon mode
+
+## 🗺️ Packaging (High-level) — Mermaid diagram
+
+> Note: The following is a high-level, non-actionable diagram intended for legitimate development and deployment contexts only. It intentionally omits commands, flags, and step-by-step build instructions. Do not use this to package or distribute code intended to harm systems.
+
+```mermaid
+flowchart TD
+A[Python source (.py)] --> B{Choose a packager}
+B -->|Single-file bundle| C[Packager creates single executable]
+B -->|Folder bundle| D[Packager creates directory with interpreter + libs]
+B -->|Ahead-of-time compiler| E[Compile to native binary]
+C --> F[Test in isolated environment]
+D --> F
+E --> F
+F --> G{Target OS / Environment}
+G -->|Windows| H[.exe / installer / signed binary]
+G -->|Linux| I[native binary / package (.deb/.rpm) / container]
+F --> J[Optional: Code signing & notarization]
+J --> K[Distribution (trusted channels)]
+K --> L[Monitoring & Updates]
+```
+
+High-level checklist:
+- Choose a packager appropriate for your target OS and app complexity
+- Build in a reproducible environment (CI, VMs, containers)
+- Run thorough tests in isolated VMs or containers
+- Use code signing and trusted distribution channels where required
+- Ensure you have permission and legal right to package and distribute the code
+
 
 ---
 
