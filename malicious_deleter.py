@@ -172,8 +172,17 @@ def daemonize_windows(target_path, skip_confirmation):
     if '--daemon-child' in sys.argv:
         return False  # Already daemonized
     
-    # Create detached process
-    args = [sys.executable, __file__, target_path]
+    # Get the correct executable path (works for both .py and .exe)
+    if getattr(sys, 'frozen', False):
+        # Running as compiled executable
+        executable = sys.executable
+        args = [executable, target_path]
+    else:
+        # Running as Python script
+        executable = sys.executable
+        script = os.path.abspath(__file__)
+        args = [executable, script, target_path]
+    
     if skip_confirmation:
         args.append('--auto')
     args.append('--daemon-child')
@@ -182,11 +191,16 @@ def daemonize_windows(target_path, skip_confirmation):
     DETACHED_PROCESS = 0x00000008
     CREATE_NO_WINDOW = 0x08000000
     
-    subprocess.Popen(
-        args,
-        creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
-        close_fds=True
-    )
+    try:
+        subprocess.Popen(
+            args,
+            creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
+            close_fds=True
+        )
+    except Exception as e:
+        print(f"Warning: Could not daemonize: {e}")
+        print("Running in foreground mode...")
+        return False
     
     return True  # Parent process should exit
 
